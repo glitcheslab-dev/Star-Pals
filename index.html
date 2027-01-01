@@ -465,6 +465,22 @@ dialog::backdrop{background:#10282cb0;backdrop-filter:blur(4px)}
 .starPair{display:inline-block;font-weight:800;color:#8a5617;white-space:nowrap}
 #panel .hero.doubleStars{display:flex;align-items:center;justify-content:center;gap:4px}
 #panel .hero.doubleStars svg{width:min(28vw,94px);height:auto}
+
+.animal.kittyArt{background-image:url('./kittycorn.webp');background-size:contain;background-position:center}
+.buddy.kittycorn .bow{width:24%;top:16%;left:46%;transform:rotate(19deg)}
+.buddy.kittycorn .crown{width:27%;top:1%;left:44%;transform:rotate(18deg)}
+#pop .scenes #scene-bun{grid-column:1/-1;flex-direction:row;gap:12px}
+#pop .scenes #scene-bun .tile{width:55px}
+@media(max-width:400px){
+ #bar .profiles button{gap:3px;padding-inline:4px;font-size:13px}
+ #bar .profiles{gap:1px;padding:3px}
+ #bar .controls{gap:4px}
+}
+@media(max-width:350px){
+ #bar .profiles button{font-size:12px;padding-inline:3px}
+ #bar .portrait{width:16px}
+ #bar .controls button{min-width:38px}
+}
 </style></head><body>
 <style>
 #spInstall{background:#fffaf2;color:#433465;width:min(92vw,380px);padding:27px 22px 20px;border-radius:32px}
@@ -573,9 +589,10 @@ const gifts=['bunny','mushroom','whale','planet','butterfly','rainbow','moon','f
 'use strict'
 art.paw=shape('M14 43Q32 14 50 43C62 61 39 55 32 55S2 61 14 43','#f28093','#ae475e')+[[10,26],[24,15],[40,15],[54,26]].map(([x,y])=>'<ellipse cx="'+x+'" cy="'+y+'" rx="6" ry="8.5" fill="#ffa7aa" stroke="#ae475e" stroke-width="2"/>').join('')
 art.calendar=shape('M11 12H53Q58 12 58 18V51Q58 56 53 56H11Q6 56 6 51V18Q6 12 11 12','#fff9ed','currentColor',4)+stroke('M6 25H58M19 7V17M45 7V17','currentColor',5)+[19,32,45].map(x=>dot(x,36,3,'currentColor')+dot(x,46,3,'currentColor')).join('')
-const worlds=['uni','kit','fox','bun']
-const world=(i=state.who)=>worlds.includes(state.players[i].theme)&& (state.players[i].theme!=='bun'||level(state.players[i])>=10)?state.players[i].theme:i?'kit':'uni'
-const worldName=k=>({uni:T('Unicorn','獨角獸'),kit:T('Kitten','貓貓'),fox:T('Fox','小狐狸'),bun:T('Bunny','小兔')})[k]
+// Keep the four legacy sprite positions stable. Kittycorn has her own sprite.
+const worlds=['uni','kit','fox','bun','kittycorn']
+const world=(i=state.who)=>worlds.includes(state.players[i].theme)&& (state.players[i].theme!=='bun'||level(state.players[i])>=10)?state.players[i].theme:i?'kittycorn':'uni'
+const worldName=k=>({uni:T('Unicorn','獨角獸'),kit:T('Kitten','貓貓'),fox:T('Fox','小狐狸'),bun:T('Bunny','小兔'),kittycorn:T('Kittycorn','獨角貓')})[k]
 const limits=[0,10,25,45,70,100,135,170,210,250,295,340,390,440,495,550,610,670,735,800];
 // One completion is one undoable record. Entries from older versions are worth one.
 const starValue=t=>t?.stars===2?2:1
@@ -603,7 +620,7 @@ function upgrade(p){
 const tile=(type,i,cols)=>'<i class="tile '+type+'" style="background-position:'+((i%cols)*100/(cols-1))+'% '+(Math.floor(i/cols)*100/(cols-1))+'%" aria-hidden="true"></i>'
 const sticker=i=>tile(i<36?'sheetA':'sheetB',i%36,6)
 const decor=i=>tile('objects',i,4)
-const pal=w=>tile('animal',worlds.indexOf(w),2)
+const pal=w=>w==='kittycorn'?'<i class="tile animal kittyArt" aria-hidden="true"></i>':tile('animal',worlds.indexOf(w),2)
 const portrait=i=>'<span class="portrait">'+pal(world(i))+'</span>'
 function buddy(w,p,l=level(p)){
  const wear=p.room.wear??(l>=16?3:l>=5?2:l>=2?1:0)
@@ -617,7 +634,7 @@ function setWorld(){
  document.querySelector('meta[name="theme-color"]').content='#f8f5ea'
 }
 function themes(){
- dialog(T('Choose a pal','選擇小夥伴'),'<div class="scenes">'+worlds.map((w,i)=>'<button aria-pressed="'+(w===world())+'" id="scene-'+w+'" '+(i===3&&level(player())<10?'disabled':'')+'>'+pal(w)+(i===3&&level(player())<10?'Lv. 10':worldName(w))+'</button>').join('')+'</div>'+button('back',T('Back','返回'),'quiet'))
+ dialog(T('Choose a pal','選擇小夥伴'),'<div class="scenes">'+['uni','kittycorn','kit','fox','bun'].map(w=>'<button aria-pressed="'+(w===world())+'" id="scene-'+w+'" '+(w==='bun'&&level(player())<10?'disabled':'')+'>'+pal(w)+(w==='bun'&&level(player())<10?'Lv. 10':worldName(w))+'</button>').join('')+'</div>'+button('back',T('Back','返回'),'quiet'))
  on('back',parents)
  for(const w of worlds)on('scene-'+w,()=>{player().theme=w;closePanel();render()})
 }
@@ -667,8 +684,8 @@ function album(select=false,b=atBook(player())){
  }))
 }
 const slots=['bed','lamp','toy','rug','gift','wear','pal','sky','house']
-const options={bed:[0,1,2,3],lamp:[4,5,6,7],toy:[8,9,10,11],rug:[0,1,2,3,4],gift:[-1,12,13,14,15],wear:[0,1,2,3],pal:[0,1,2,3],sky:[0,1,2,3],house:[0,1]}
-const gates={bed:[1,6,12,19],lamp:[1,7,-2,11],toy:[1,3,9,14],rug:[1,8,15,17,-5],gift:[1,-1,-3,-4,-6],wear:[1,2,5,16],pal:[1,1,1,10],sky:[1,4,13,18],house:[1,20]}
+const options={bed:[0,1,2,3],lamp:[4,5,6,7],toy:[8,9,10,11],rug:[0,1,2,3,4],gift:[-1,12,13,14,15],wear:[0,1,2,3],pal:[0,1,2,3,4],sky:[0,1,2,3],house:[0,1]}
+const gates={bed:[1,6,12,19],lamp:[1,7,-2,11],toy:[1,3,9,14],rug:[1,8,15,17,-5],gift:[1,-1,-3,-4,-6],wear:[1,2,5,16],pal:[1,1,1,10,1],sky:[1,4,13,18],house:[1,20]}
 const prizeSlots=['gift','lamp','gift','gift','rug','gift'],prizeValues=[12,6,13,14,4,15]
 const allowed=(p,g)=>g<0?complete(p)>=-g:level(p)>=g
 const selected=(p,s)=>{
@@ -809,7 +826,7 @@ function enterRecords(next,change=false){
 </script><script>
 'use strict'
 const $=id=>document.getElementById(id), pop=$('pop'), el=$('card'), key='star-pals.local.1';
-const T=(en,zh)=>state.cn?zh:en,player=()=>state.players[state.who],defaultName=i=>i?T('Kitten','小貓'):T('Unicorn','獨角獸'),nameOf=i=>escapeText(state.players[i].nickname||defaultName(i));
+const T=(en,zh)=>state.cn?zh:en,player=()=>state.players[state.who],defaultName=i=>i?(world(i)==='kittycorn'?worldName('kittycorn'):T('Kitten','小貓')):T('Unicorn','獨角獸'),nameOf=i=>escapeText(state.players[i].nickname||defaultName(i));
 function keep(){
  try{localStorage.setItem(key,JSON.stringify(state));lost=false}catch{lost=true}
  $('note').hidden=!lost;$('note').textContent=T('Progress can’t be saved in this browser.','這個瀏覽器無法保存進度。')
@@ -828,7 +845,7 @@ function burst(){
  const r=(pop.open?pop:el).getBoundingClientRect();
  for(let i=0;i<20;i++){
  const node=document.createElement('span'),a=i*Math.PI/10;
- node.className='spark';node.innerHTML=i%3?icon('star'):icon(world()==='kit'?'paw':world()==='uni'?'rainbow':'flower');
+ node.className='spark';node.innerHTML=i%3?icon('star'):icon(world()==='kittycorn'?(i%2?'paw':'rainbow'):world()==='kit'?'paw':world()==='uni'?'rainbow':'flower');
  node.style.cssText='left:'+(r.left+r.width/2-14)+'px;top:'+(r.top+r.height*.52)+'px;--x:'+Math.cos(a)*(130+rnd(125))+'px;--y:'+Math.sin(a)*(130+rnd(125))+'px';
  ;(pop.open?pop:$('effects')).appendChild(node);setTimeout(()=>node.remove(),1100)
  }
@@ -869,7 +886,7 @@ function starter(i,k){
  return {id:originalTasks[k].id,en,zh,pic,adult:k>=2}
 }
 const fresh=i=>({log:[],book:[],badge:null,pending:[],tasks:starters[i].map((_,k)=>starter(i,k))})
-let state={cn:false,who:0,players:[fresh(0),fresh(1)]},lost=false,day=daily()
+let state={cn:false,who:0,kittycornReady:true,players:[fresh(0),fresh(1)]},lost=false,day=daily()
 // Only replace untouched starter rows. Keep the original title for any work already recorded today.
 function personalize(){
  state.players.forEach((p,i)=>{
@@ -884,7 +901,15 @@ function personalize(){
 function read(){
  try{
   const v=JSON.parse(localStorage.getItem(key))
-  if(v?.players?.length===2){state=v;personalize()}
+  if(v?.players?.length===2){
+   state=v
+   // Switch the old second kitten once. Preserve nicknames, other pals and future choices.
+   if(!state.kittycornReady){
+    if(state.players[1].theme==='kit')state.players[1].theme='kittycorn'
+    state.kittycornReady=true
+   }
+   personalize()
+  }
  }catch{lost=true}
 }
 read()
