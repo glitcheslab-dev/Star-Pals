@@ -240,7 +240,7 @@ main{width:min(1240px,100%);min-height:0;padding:18px 3% max(24px,env(safe-area-
 .animal{background-image:url('./pals.webp');background-size:200% 200%}
 .objects{background-image:url('./decor.webp');background-size:400% 400%}
 .sheetA,.sheetB{background-size:600% 600%;mix-blend-mode:multiply}
-.sheetA{background-image:url('./book-a.webp')}.sheetB{background-image:url('./book-b.webp')}
+.sheetA{background-image:url('./book-a.webp?crop=2')}.sheetB{background-image:url('./book-b.webp?crop=2')}
 #pet,#pin,.prop{margin:0;padding:0;position:absolute;background:none;border:none;box-shadow:none;min-height:0}
 #pet{width:39%;right:11%;top:16%}
 .buddy{position:relative;display:block;width:100%;filter:drop-shadow(0 5px 3px #34261547)}
@@ -382,6 +382,16 @@ dialog::backdrop{background:#10282cb0;backdrop-filter:blur(4px)}
 #view .backdrop.sky3{filter:hue-rotate(42deg) saturate(1.55)}
 .stage.house1:before{background:radial-gradient(ellipse at 50% 80%,transparent 15%,#0f344b88),linear-gradient(0deg,transparent 50%,#16435ea3)}
 @media(max-width:365px){.rack small{font-size:11px}.dock small{left:58%;font-size:10px}#card .progress{font-size:13px}}
+#pop .arrange{display:flex;gap:6px;justify-content:center;margin-top:-5px;flex-wrap:wrap}
+.arrange button{background:#f5e7c8;padding:4px 10px;min-height:40px;color:#704c2a;font-size:14px;border-radius:22px}
+.stage.flip .bed{left:auto;right:2%}.stage.flip .lamp{right:auto;left:1%}
+.stage.flip .toy{right:auto;left:16%}.stage.flip .gift{left:auto;right:15%}
+.stage.night:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 28%,#fff4b00a,#10204975 52%,#001238bd);pointer-events:none}
+.stage:not(.night) .lamp{filter:drop-shadow(0 -6px 12px #fff6a599)}
+#panel .cats{grid-template-columns:repeat(5,minmax(0,1fr))}
+#panel .rack small{font-size:12px}
+#panel .rack button{padding:5px 3px}
+@media(max-width:380px){.arrange button{font-size:13px}#panel .cats button{font-size:12px}}
 
 </style></head><body>
 <style>
@@ -466,7 +476,7 @@ const eyes=(x=32,y=35)=>dot(x-8,y,2.6,plum)+dot(x+8,y,2.6,plum)+stroke('M'+(x-3)
 const leaf=shape('M31 20Q32 3 53 6Q49 22 31 20','#63bd66')+stroke('M33 18l12-8','#2d945d',2)
 const petals=(n,c,cy=15,rx=8,ry=12)=>Array.from({length:n},(_,i)=>'<ellipse cx="32" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" fill="'+c+'" transform="rotate('+i*360/n+' 32 32)"/>').join('')
 const art={
- star, blank:shape(starD,'#e3dbf1','#cfc0e3',2),
+ star, blank:shape(starD,'#e6e1d0','#c8c3af',2),
  apple:stroke('M32 24Q32 12 25 7','#864643',5)+leaf+shape('M32 20C7 7 2 35 16 54Q21 62 32 57Q45 62 50 52C65 26 49 10 32 20Z','#da3957','#a83353')+shape('M32 20C13 10 7 29 14 42Q24 58 42 48Q54 40 50 23Q45 15 32 20','#ff6462')+stroke('M17 32q1-6 7-7','#ffe1bf',5),
  berry:shape('M10 30C7 7 57 7 54 30Q49 53 32 60Q15 54 10 30','#ed5372','#b52e64')+shape('M13 29C13 14 46 12 49 26Q47 45 32 55Q17 46 13 29','#ff7e89')+shape('M32 13Q19 4 12 11L22 17 12 24Q21 25 28 21L32 29 37 21 51 24 43 16 52 9Q41 6 32 13',mint,green)+[22,32,42,27,37,32].map((x,i)=>dot(x,i<3?32:i<5?40:48,1.8,cream)).join(''),
  flower:petals(6,'#e26ea0',15,10,13)+petals(6,'#ff9ec4',14,10,11)+dot(32,32,13,gold)+dot(31,30,10,'#ffdf69')+dot(27,26,3,white),
@@ -479,7 +489,7 @@ const art={
  planet:dot(32,32,22,'#8969d6')+dot(30,29,19,'#b097fe')+stroke('M9 34C-18 65 78 26 54 24','#ffcc77',6)+dot(25,21,5,'#e5c3ff')+dot(34,26,2,'#e5c3ff'),
  butterfly:shape('M32 29Q7-6 4 17Q4 36 19 35Q3 50 19 55Q28 56 32 42Q39 61 51 52Q58 44 45 35Q61 34 60 17Q59-6 32 29Z','#ba8bee','#8859cd')+dot(17,23,7,'#ffb6ce')+dot(47,23,7,'#ffb6ce')+dot(20,44,5,cream)+dot(44,44,5,cream)+stroke('M32 25l-5-11m5 11 5-11',plum)+stroke('M32 26v17',plum,7),
  rainbow:['#ff7384','#ffc245','#7edfc0','#948be7'].map((c,i)=>stroke('M'+(6+i*6)+' 44a'+(26-i*6)+' '+(26-i*6)+' 0 0 1 '+(52-i*12)+' 0',c,7)).join('')+dot(10,45,9,white)+dot(19,47,8,white)+dot(54,45,9,white)+dot(45,47,8,white),
- book:shape('M5 14q14-6 27 4 13-10 27-4v39q-13-6-27 2Q18 47 5 53Z','#fff3cd','#9271be',4)+stroke('M32 18v36M13 24l11 2M13 33l11 2M40 26l11-2M40 35l11-2','#9474be',3),
+ book:shape('M5 14q14-6 27 4 13-10 27-4v39q-13-6-27 2Q18 47 5 53Z','#fff3cd','#52736c',4)+stroke('M32 18v36M13 24l11 2M13 33l11 2M40 26l11-2M40 35l11-2','#6e8d84',3),
  sound:shape('M6 23h10L32 9v46L16 41H6Z','currentColor')+stroke('M41 21q10 11 0 22M48 12q20 20 0 40','currentColor',5),
  people:dot(23,19,10,'currentColor')+dot(47,25,8,'currentColor')+shape('M5 51q0-20 18-20t18 20Z M38 36Q58 30 59 51H46Q46 42 38 36','currentColor'),
  bulb:stroke('M25 51h14m-12 7h10M25 43C25 35 14 35 14 23A18 18 0 0 1 50 23C50 35 39 35 39 43Z','currentColor',5)+stroke('M31 14q-8 2-8 9','currentColor',4)
@@ -546,7 +556,7 @@ function voyage(){
 function album(select=false,b=atBook(player())){
  const p=player(),full=complete(p),open=b<=full,repeat=full===6,may=open&&canPick(p)&&(repeat||b===full)
  const count=ids.slice(b*12,b*12+12).filter(id=>p.book.includes(id)).length
- const note=!open?T('Finish the previous book to open this one.','集滿前一本即可開啟。'):may?(repeat?T('Pick a favourite for another copy.','可再挑一張喜歡的貼紙收藏。'):T('Pick a new sticker.','選一張新貼紙。')):T('Tap a sticker to display it.','點選已收集的貼紙來展示。')
+ const note=!open?T('Finish the previous book to open this one.','集滿前一本即可開啟。'):may?(repeat?T('Pick a favourite for another copy.','可再挑一張喜歡的貼紙收藏。'):T('Pick a new sticker.','選一張新貼紙。')):count?T('Tap a sticker to display it.','點選已收集的貼紙來展示。'):T('Earn 3 stars to choose a sticker.','集滿 3 顆星，就能挑一張貼紙。')
  dialog(T('Sticker books','貼紙收藏冊'),
  '<div class="pager">'+books().map((name,k)=>'<button id="bk'+k+'" aria-label="'+name+'" aria-pressed="'+(b===k)+'">'+(k<full?'✓ ':k>full?'· ':'')+(k+1)+'</button>').join('')+'</div>'+
  '<div class="volume">'+books()[b]+' · '+count+'/12</div><p class="sub">'+note+'<br>'+T('Available picks','可選張數')+' '+tickets(p)+' · '+(full>b?'✓ ':T('Set prize · ','集滿獎勵 · '))+extras()[b]+'</p>'+
@@ -597,23 +607,29 @@ function choiceArt(s,v){
 }
 function room(s='bed'){
  const p=player(),v=k=>selected(p,k)
+ const config=p.room,stored=config.stored??={}
+ const removable=['bed','lamp','rug','toy'].includes(s)
  const cats=names('Bed|Lamp|Toys|Rug|Prizes|Style|Pals|Sky|Home','小床|燈飾|玩具|地毯|獎品|裝扮|夥伴|天空|小屋')
  const desc=names('Oak bed|Reading lamp|Teddy|Oat rug|None|Natural|Pal|Dusk|Lake house','橡木床|閱讀燈|泰迪熊|燕麥地毯|收起|原貌|夥伴|黃昏|湖邊小屋')
  const name=(g,n)=>s==='pal'?worldName(worlds[n]):g<0?extras()[-1-g]:g===1?desc[slots.indexOf(s)]:prizes()[g-1]
- dialog(T('My room','我的小屋'),'<div class="stage house'+v('house')+' sky'+v('sky')+'">'+choiceArt('rug',v('rug'))+
- ['bed','lamp','toy','gift'].map(k=>v(k)<0?'':'<button id="pos'+k+'" class="prop '+k+' item'+v(k)+'" aria-label="'+cats[slots.indexOf(k)]+'">'+decor(v(k))+'</button>').join('')+
+ dialog(T('My room','我的小屋'),'<div class="stage house'+v('house')+' sky'+v('sky')+(config.flip?' flip':'')+(config.night?' night':'')+'">'+(stored.rug?'':choiceArt('rug',v('rug')))+
+ ['bed','lamp','toy','gift'].map(k=>v(k)<0||stored[k]?'':'<button id="pos'+k+'" class="prop '+k+' item'+v(k)+'" aria-label="'+cats[slots.indexOf(k)]+'">'+decor(v(k))+'</button>').join('')+
  '<button class="prop pal" id="pospal" aria-label="'+cats[6]+'">'+buddy(world(),p)+'</button></div>'+
+ '<div class="arrange">'+button('swapSides',T('Swap sides','左右換位'))+button('switchLight',config.night?T('Lights on','開燈'):T('Lights off','關燈'))+(removable?button('storeItem',stored[s]?T('Put back','放回'):T('Put away','收起')):'')+'</div>'+
  '<div class="cats">'+slots.map((k,j)=>'<button id="cat'+k+'" aria-pressed="'+(k===s)+'">'+cats[j]+'</button>').join('')+'</div>'+
  '<div class="rack">'+options[s].map((n,i)=>{
  const g=gates[s][i],ok=allowed(p,g)
- return '<button id="opt'+i+'" aria-pressed="'+(v(s)===n)+'" '+(ok?'':'disabled')+'><span class="swatch">'+choiceArt(s,n)+'</span><small>'+name(g,n)+'</small><b>'+(ok?v(s)===n?'✓':'':g<0?T('Book ','第 ')+(-g)+T('',' 冊'):'Lv. '+g)+'</b></button>'}).join('')+
+ return '<button id="opt'+i+'" aria-pressed="'+(!stored[s]&&v(s)===n)+'" '+(ok?'':'disabled')+'><span class="swatch">'+choiceArt(s,n)+'</span><small>'+name(g,n)+'</small><b>'+(ok?!stored[s]&&v(s)===n?'✓':'':g<0?T('Book ','第 ')+(-g)+T('',' 冊'):'Lv. '+g)+'</b></button>'}).join('')+
  '</div><p class="sub">'+(s==='sky'?T('Also changes your lakeside sky.','湖邊的天空也會跟著改變。'):T('Tap to place. Saved automatically.','點選就能擺放，會自動儲存。'))+'</p><div class="actions">'+button('roomTrail',T('Levels','成長等級'),'quiet')+button('exitRoom',T('Done','完成'),'primary')+'</div>')
  slots.forEach(k=>{on('cat'+k,()=>room(k));on('pos'+k,()=>room(k))})
  options[s].forEach((n,i)=>on('opt'+i,()=>{
    if(!allowed(p,gates[s][i]))return
-   if(s==='pal')p.theme=worlds[n];else p.room[s]=n
+   stored[s]=false; if(s==='pal')p.theme=worlds[n];else p.room[s]=n
    render();room(s)
  }))
+ for(const [id,object,field] of [['swapSides',config,'flip'],['switchLight',config,'night'],['storeItem',stored,s]]){
+   on(id,()=>{object[field]=!object[field];keep();room(s)})
+ }
  on('roomTrail',voyage);on('exitRoom',closePanel)
 }
 function panorama(p){
@@ -815,7 +831,7 @@ function render(){
  const desc=done?T('Star collected','星星已收好'):waiting?T('Waiting for a grown-up','等待家長確認'):t.adult?T('Grown-up check','家長確認'):T('Tap when done','完成後按一下')
  return '<article class="task '+(done?'done':waiting?'pending':'')+'">'+pic(t.pic)+'<div class="info"><strong>'+label(t)+'</strong><small>'+desc+'</small></div>'+(done?'<div class="earned">'+icon('star')+' +1</div>':button('do'+i,waiting?T('Waiting','待確認'):T('Done!','完成'),waiting?'quiet':'go',(waiting?T('Waiting','待確認'):T('Done','完成'))+' · '+label(t)))+'</article>'
  }).join('')
- el.innerHTML='<div class="line"><div class="heading"><div class="date">'+new Date().toLocaleDateString(T('en-CA','zh-TW'),{weekday:'short',month:'short',day:'numeric'})+' · '+T(earned+' earned today','今天拿到 '+earned+' 顆星')+'</div><h2>'+T(who()+"’s tasks",who()+' 的任務')+'</h2></div>'+listen+'</div><div class="tasklist">'+(list||'<p class="sub">'+T('A grown-up can add a task.','請家長幫妳加一個任務。')+'</p>')+'</div><div class="progress">'+track(p)+(ready()?button('pick',T('Pick a sticker','挑一張貼紙')+' · '+tickets(p),'primary'):'<span>'+T((3-(p.log.length-3*(p.book.length-p.legacyCredit)))+' more for a sticker','再 '+(3-(p.log.length-3*(p.book.length-p.legacyCredit)))+' 顆星換貼紙')+'</span>')+'</div>'
+ el.innerHTML='<div class="line"><div class="heading"><div class="date">'+new Date().toLocaleDateString(T('en-CA','zh-TW'),{weekday:'short',month:'short',day:'numeric'})+' · '+T(earned+' earned today','今天拿到 '+earned+' 顆星')+'</div><h2>'+T(who()+"’s tasks",who()+'的任務')+'</h2></div>'+listen+'</div><div class="tasklist">'+(list||'<p class="sub">'+T('A grown-up can add a task.','請家長幫妳加一個任務。')+'</p>')+'</div><div class="progress">'+track(p)+(ready()?button('pick',T('Pick a sticker','挑一張貼紙')+' · '+tickets(p),'primary'):'<span>'+T((3-(p.log.length-3*(p.book.length-p.legacyCredit)))+' more for a sticker','再 '+(3-(p.log.length-3*(p.book.length-p.legacyCredit)))+' 顆星換貼紙')+'</span>')+'</div>'
  tasks.forEach((t,i)=>on('do'+i,()=>{
  if(newDay()||has(p.log,t.id))return;
  if(has(p.pending,t.id)){waitingCard(t);return}
