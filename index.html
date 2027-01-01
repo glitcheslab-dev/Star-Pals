@@ -206,6 +206,55 @@ body[data-world] #bar #parent{background:#fff9ed;color:var(--ink);border:2px sol
 @media(max-width:475px){#bar .profiles{max-width:100%}#bar .profiles button{max-width:38vw}#panel .profiles{max-width:100%}.tools{gap:5px}.tools button{padding-inline:5px;gap:4px;min-width:0;flex:auto;font-size:.86rem}.tools button .portrait,.tools button svg{display:none}}
 </style>
 <style>
+#levelFilm{position:relative;isolation:isolate;overflow:hidden;width:100%;aspect-ratio:1.88;padding:0;display:block;container-type:inline-size;border-radius:19px;margin:6px auto 0;background:#1b4446;color:#fff6d9;transform:none}
+#levelFilm:disabled{opacity:1;cursor:default}
+.filmSky{position:absolute;inset:0;background:linear-gradient(#142d3955,transparent 72%),url('./lake.webp') 50% 60%/cover}
+.filmPet{position:absolute;bottom:10%;left:11%;width:34%;transform-origin:50% 95%}
+.filmMedal{position:absolute;left:57%;top:19%;width:29%;aspect-ratio:1;display:flex;flex-direction:column;justify-content:center;align-items:center;border-radius:50%;border:3px solid #ffd67b;background:radial-gradient(ellipse at 55% 25%,#397873,#133e47 82%);box-shadow:inset 0 0 0 4px #103c3c,inset 0 0 0 5px #f4d692,0 3px 0 #b68139,0 0 24px #ffc65299}
+.filmMedal small{font-size:clamp(10px,3.2cqw,15px);line-height:1.15;letter-spacing:2px;color:#ffd881}
+.filmMedal strong{font:700 clamp(35px,13cqw,68px)/.98 Georgia,serif}
+.filmMedal:after,.filmMedal:before{content:'✦';color:#ffdf95;font-size:5.5cqw;position:absolute;top:35%;left:-25%;text-shadow:0 0 8px #e6932a}
+.filmMedal:after{left:auto;right:-25%}
+.filmHint{position:absolute;right:8px;bottom:7px;background:#153936dc;border-radius:99px;padding:5px 10px;font-size:12px}
+.filmHint:empty{display:none}
+.filmPrize{display:flex;align-items:center;text-align:left;gap:12px;background:#f5edd9;border-radius:16px;margin:9px 0 13px;padding:8px 11px;overflow-wrap:anywhere}
+.filmPrize .swatch{flex:none;width:clamp(44px,14vw,62px);isolation:isolate}
+.filmPrize small,.filmPrize strong{display:block}.filmPrize small{color:#78532b;font-weight:600}
+.filmPrize .quiet{margin-left:auto;flex:none;font-size:14px;padding:7px 11px;min-height:43px}
+.filmStar,.filmDust,.filmShower{position:absolute;pointer-events:none;display:none}
+.filmStar{left:71.5%;top:46%;width:16%;aspect-ratio:1;filter:drop-shadow(0 0 9px #ffc042)}
+.filmStar svg{width:100%;height:100%}
+.filmDust{left:71.5%;top:46%}
+.filmDust i,.filmShower i{position:absolute;line-height:1;color:#ffdf86;font-size:var(--size);font-style:normal;text-shadow:0 0 8px #ffc352}
+.filmDust i:nth-child(3n){color:#fffdf0}
+.filmShower{inset:0;font-size:19px}.filmShower i{top:-12%;left:15%}
+.filmShower i:nth-child(2){left:49%;animation-delay:.18s!important}
+.filmShower i:nth-child(3){left:82%;animation-delay:.4s!important}
+@media(prefers-reduced-motion:no-preference){
+ #levelFilm.running{animation:filmClock 1.9s linear}
+ .running .filmStar,.running .filmDust,.running .filmShower{display:block}
+ .running .filmStar{animation:starArc .72s ease-out both}
+ .running .filmMedal{animation:mintMedal .68s .57s both}
+ .running .filmDust i{animation:goldDust .87s var(--wait) ease-out both}
+ .running .filmPet{animation:happyHop 1.21s .25s both}
+ .running .filmShower i{animation:rainStars 1.31s ease-in both}
+ .running+.filmPrize .swatch{animation:unbox .48s 1.04s both}
+}
+@keyframes filmClock{from{outline-offset:0}to{outline-offset:1px}}
+@keyframes starArc{
+ 0%{opacity:0;transform:translate(-350%,30%) rotate(-115deg) scale(.2)}
+ 22%{opacity:1}
+ 53%{transform:translate(-193%,-176%) rotate(-48deg) scale(.95)}
+ 86%{opacity:1;transform:translate(-50%,-50%) rotate(0deg) scale(1.15)}
+ 100%{opacity:0;transform:translate(-50%,-50%) scale(1.65)}
+}
+@keyframes mintMedal{from{transform:scale(.05) rotate(-20deg);opacity:0}50%{transform:scale(1.15) rotate(5deg);opacity:1}78%{transform:scale(.96) rotate(-2deg)}to{transform:none}}
+@keyframes goldDust{0%{transform:translate(-50%,-50%) scale(.1);opacity:0}24%{opacity:1}100%{transform:translate(calc(var(--dx) - 50%),calc(var(--dy) - 50%)) rotate(160deg) scale(.8);opacity:0}}
+@keyframes happyHop{0%,100%{transform:none}17%{transform:translateY(2%) rotate(-4deg);animation-timing-function:ease-out}39%{transform:translateY(-23%) rotate(4deg);animation-timing-function:ease-in}62%{transform:translateY(0) rotate(-2deg);animation-timing-function:ease-out}75%{transform:translateY(-6%);animation-timing-function:ease-in}90%{transform:none}}
+@keyframes unbox{from{transform:scale(.35) rotate(-17deg);opacity:.05}65%{transform:scale(1.09) rotate(6deg)}to{transform:none}}
+@keyframes rainStars{from{transform:translateY(0) rotate(0);opacity:0}32%{opacity:.95}to{transform:translateY(54cqw) rotate(155deg);opacity:0}}
+
+</style><style>
 /* Lakehouse edition */
 :root{font:600 16px/1.38 ui-rounded,'Trebuchet MS',system-ui,sans-serif;--cream:#f8f5ea;--teal:#25645e;--purple:#275d59}
 body[data-world]{--deep:#173e46;--ink:#205952;--soft:#e5eee6;--shade:#cddbd0;--panel:#fffdf5;color:#193f43;background:#f7f4ea}
@@ -548,8 +597,8 @@ function progressInfo(p){
 }
 function voyage(){
  const p=player(),n=level(p)
- dialog(T('Star trail','星光旅程'),'<div class="xp">'+progressInfo(p)+'</div><p class="sub">'+T('One star per task. Picking stickers keeps your level.','完成一項任務拿一顆星。換貼紙不扣等級。')+'</p>'+button('goRoom',T('Decorate my room','布置房間'),'primary')+'<div class="trail">'+prizes().map((v,i)=>'<div class="'+(i<n?'unlocked':i===n?'soon':'')+'"><b>Lv. '+(i+1)+'</b><span>'+v+'</span><small>'+(i<n?'✓ ':'')+limits[i]+' ★</small></div>').join('')+'</div>')
- on('goRoom',()=>room())
+ dialog(T('Star trail','星光旅程'),'<div class="xp">'+progressInfo(p)+'</div><p class="sub">'+T('One star per task. Picking stickers keeps your level.','完成一項任務拿一顆星。換貼紙不扣等級。')+'</p>'+'<div class="actions">'+button('goRoom',T('Decorate my room','布置房間'),'primary')+button('demoLevel',T('Preview level up','預覽升級'),'quiet')+'</div>'+'<div class="trail">'+prizes().map((v,i)=>'<div class="'+(i<n?'unlocked':i===n?'soon':'')+'"><b>Lv. '+(i+1)+'</b><span>'+v+'</span><small>'+(i<n?'✓ ':'')+limits[i]+' ★</small></div>').join('')+'</div>')
+ on('goRoom',()=>room());on('demoLevel',previewLevel)
  const next=pop.querySelector('.soon')||pop.querySelector('.trail div:last-child')
  if(next)pop.querySelector('.trail').scrollTop=Math.max(0,next.offsetTop-next.parentElement.offsetTop-65)
 }
@@ -858,13 +907,70 @@ function waitingCard(t){
  dialog(T('Ready for a check','等家長看一看'),'<div class="hero">'+icon('book')+'</div><p>'+label(t)+'</p><p class="sub">'+T('Your grown-up can give you a star in Grown-ups.','請家長到右上角的家長區確認，就能拿星星。')+'</p><div class="actions">'+button('back',T('OK','知道了'),'primary')+button('cancel',T('Undo','撤回'),'quiet')+'</div>')
  on('back',closePanel);on('cancel',()=>{const p=player();p.pending=p.pending.filter(e=>e.id!==t.id||e.date!==day);closePanel();render()})
 }
+// The preview uses the same scene as a real promotion, without changing a player's log or room.
+function unlockAt(n){
+ const slot=slots.find(s=>gates[s].includes(n))
+ return {slot,value:options[slot][gates[slot].indexOf(n)]}
+}
+function promotionScene(p,n,preview){
+ const {slot,value}=unlockAt(n),big=n%5===0
+ const dust=Array.from({length:big?20:12},(_,i)=>{
+   const angle=i*2.4, r=50+i%4*8
+   return '<i style="--dx:'+Math.round(Math.cos(angle)*r)+'px;--dy:'+Math.round(Math.sin(angle)*r)+'px;--wait:'+(570+i%5*48)+'ms;--size:'+(10+4*(i%3))+'px">✦</i>'
+ }).join('')
+ const costume=slot==='wear'?value:selected(p,'wear')
+ const pet=buddy(world(),{log:{length:limits[n-1]},room:{wear:costume}})
+ const sky=slot==='sky'?value:selected(p,'sky')
+ return '<button id="levelFilm" type="button" aria-label="'+T('Skip animation','跳過動畫')+'">'+
+ '<span class="filmSky sky'+sky+'"></span><span class="filmPet">'+pet+'</span>'+
+ '<span class="filmStar">'+icon('star')+'</span><span class="filmDust" aria-hidden="true">'+dust+'</span>'+
+ '<span class="filmMedal"><small>LV.</small><strong>'+n+'</strong></span>'+
+ (big?'<span class="filmShower" aria-hidden="true"><i>✦</i><i>✦</i><i>✦</i></span>':'')+
+ '<span class="filmHint"></span></button>'+
+ '<div class="filmPrize"><span class="swatch">'+choiceArt(slot,value)+'</span><span><small>'+
+ (preview?T('Preview · Lv. ','預覽 · Lv. ')+n:T('Unlocked','已解鎖'))+'</small><strong>'+prizes()[n-1]+'</strong></span>'+
+ (preview?'':button('showPrize',T('Try it','去看看'),'quiet'))+'</div>'
+}
+function playPromotion(){
+ const film=$('levelFilm')
+ if(!film)return
+ const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
+ const hint=film.querySelector('.filmHint')
+ function finish(){
+   film.classList.remove('running')
+   hint.textContent=reduced?'':T('↻ Replay','↻ 重播')
+   film.setAttribute('aria-label',reduced?T('Level badge','等級徽章'):T('Replay animation','重播動畫'))
+ }
+ if(reduced){finish();film.disabled=true;return}
+ function start(){
+   hint.textContent=T('Skip','跳過')
+   film.setAttribute('aria-label',T('Skip animation','跳過動畫'))
+   film.classList.add('running')
+ }
+ film.onanimationend=e=>{if(e.animationName==='filmClock')finish()}
+ film.onclick=()=>film.classList.contains('running')?finish():start()
+ start()
+}
+function previewLevel(){
+ const p=player(),n=Math.min(level(p)+1,limits.length)
+ dialog(T('Level up · Preview','升級動畫預覽'),promotionScene(p,n,true)+
+ '<div class="actions">'+button('toTrail',T('Star trail','星光旅程'),'quiet')+button('endPreview',T('Done','完成'),'primary')+'</div>')
+ playPromotion()
+ on('toTrail',voyage);on('endPreview',closePanel)
+}
 function award(e,byParent=false){
  const p=player();if(has(p.log,e.id,e.date))return;
  p.pending=p.pending.filter(t=>t.id!==e.id||t.date!==e.date)
  const before=level(p);p.log.push(e);stopVoice();render()
- const promoted=level(p)>before
- dialog(promoted?'Lv. '+level(p)+' · '+T('Level up!','升級了！'):T('You earned a star!','拿到一顆星！'),(promoted?'<p>'+T('Unlocked · ','已解鎖 · ')+prizes()[level(p)-1]+'</p>'+button('showPrize',T('Try it','去看看'),'quiet'):'')+'<div class="hero">'+icon('star')+'</div><p class="reward">'+label(e)+'　+1</p><div class="prizeTrack">'+track(p)+'</div><div class="actions">'+button('yes',ready()?T('Pick a sticker','選一張貼紙'):T('Got it!','收好啦'),'primary')+(byParent?button('back',T('Grown-ups','家長區'),'quiet'):button('cancel',T('Oops, undo','按錯了，撤銷'),'quiet'))+'</div>')
- on('showPrize',()=>room(['house','wear','toy','sky','wear','bed','lamp','rug','toy','pal','lamp','bed','sky','toy','rug','wear','rug','sky','bed','house'][level(p)-1]));requestAnimationFrame(burst);on('yes',()=>ready()?album(true):closePanel());on('back',parents)
+ const n=level(p),promoted=n>before
+ const scene=promoted?promotionScene(p,n,false):'<div class="hero">'+icon('star')+'</div>'
+ dialog(promoted?'Lv. '+n+' · '+T('Level up!','升級了！'):T('You earned a star!','拿到一顆星！'),
+  scene+'<p class="reward">'+label(e)+'　+1</p><div class="prizeTrack">'+track(p)+'</div><div class="actions">'+
+  button('yes',ready()?T('Pick a sticker','選一張貼紙'):T('Got it!','收好啦'),'primary')+
+  (byParent?button('back',T('Grown-ups','家長區'),'quiet'):button('cancel',T('Oops, undo','按錯了，撤銷'),'quiet'))+'</div>')
+ if(promoted){on('showPrize',()=>room(unlockAt(n).slot));playPromotion()}
+ else requestAnimationFrame(burst)
+ on('yes',()=>ready()?album(true):closePanel());on('back',parents)
  on('cancel',()=>{if(p.log.at(-1)===e)p.log.pop();closePanel();render()})
 }
 function editNames(){
@@ -921,6 +1027,10 @@ setInterval(newDay,30000);window.addEventListener('focus',newDay);document.addEv
 window.addEventListener('storage',ev=>{if(ev.key===key){closePanel();read();render()}})
 render()
 
+if(typeof location!=='undefined' && location.search==='?preview=level-up'){
+ history.replaceState(null,'',location.pathname)
+ previewLevel()
+}
 // A parent bookmark opens the same panel with the usual record checks.
 if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('view') === 'parents') {
  parents()
