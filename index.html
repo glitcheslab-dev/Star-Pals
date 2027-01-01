@@ -1,10 +1,12 @@
 <!doctype html><html lang="en-CA"><head>
 <meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: 'self'; manifest-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#48438c"><meta name="description" content="A daily task tracker with stars and a sticker album.">
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="48x48" href="./icons/favicon.png">
-<link rel="icon" type="image/png" sizes="192x192" href="./icons/star-192.png">
-<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+<link rel="preload" as="image" href="./icons/star-192.png?v=3">
+<link rel="manifest" href="./manifest.webmanifest?v=3">
+<link rel="icon" type="image/png" sizes="48x48" href="./icons/favicon.png?v=3">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/star-192.png?v=3">
+<link rel="icon" type="image/png" sizes="512x512" href="./icons/star-512.png?v=3">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=3">
 <meta name="apple-mobile-web-app-title" content="Star Pals">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -204,6 +206,69 @@ body[data-world] #bar #parent{background:#fff9ed;color:var(--ink);border:2px sol
 @media(max-width:475px){#bar .profiles{max-width:100%}#bar .profiles button{max-width:38vw}#panel .profiles{max-width:100%}.tools{gap:5px}.tools button{padding-inline:5px;gap:4px;min-width:0;flex:auto;font-size:.86rem}.tools button .portrait,.tools button svg{display:none}}
 </style>
 </head><body>
+<style>
+#spInstall{background:#fffaf2;color:#433465;width:min(92vw,380px);padding:27px 22px 20px;border-radius:32px}
+#spInstall img{display:block;margin:0 auto 14px;width:104px;height:104px;border-radius:25%;box-shadow:0 5px 12px #34127935}
+#spInstall h2{font-size:1.65rem;font-weight:900;letter-spacing:-.03em;margin:0}
+#spInstall p{font-size:16px;line-height:1.65;margin:12px auto 16px;max-width:290px;text-wrap:pretty}
+#spInstall button{width:100%;font-size:16px;border-radius:16px;min-height:46px}
+#spInstall button[hidden]{display:none}
+#spInstall .go{color:white;background:#6242bb;box-shadow:0 3px #442b91}
+#spInstall .skip{background:transparent;color:#574480;margin-top:6px}
+#spInstall input{width:100%;font-size:14px}
+</style>
+<dialog id="spInstall" aria-labelledby="spAppTitle" lang="zh-Hant">
+<img width="104" height="104" alt="抱著星星的獨角貓" id="spPreview">
+<h2 id="spAppTitle">Star Pals</h2>
+<p id="spTip" aria-live="polite"></p>
+<button type="button" class="go" id="spRun" hidden>安裝 Star Pals</button>
+<button type="button" class="go" id="spCopy">複製網址到 Chrome 開啟</button>
+<input id="spLink" aria-label="安裝網址" readonly hidden>
+<button type="button" class="skip" id="spSkip">直接使用星光任務簿</button>
+</dialog>
+<script>
+(() => {
+ const params=new URLSearchParams(location.search);
+ if (!params.has('install') || matchMedia('(display-mode: standalone)').matches || navigator.standalone) return;
+ const get=id=>document.getElementById(id);
+ const modal=get('spInstall'),run=get('spRun'),copy=get('spCopy'),tip=get('spTip'),link=get('spLink');
+ let pending=null;
+ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+ const explain=()=>{
+   run.hidden=true; copy.hidden=ios;
+   tip.textContent=ios?'在 Safari 點「分享」，再選「加入主畫面」。':'請在 Chrome 開啟，點右上角 ⋮，選「新增至主畫面」或「安裝」，確認看到獨角貓再繼續。';
+ };
+ const finish=()=>{
+   pending=null;run.hidden=copy.hidden=link.hidden=true;
+   tip.textContent='已接受安裝。請在主畫面或應用程式列表尋找獨角貓。';
+ };
+ window.addEventListener('beforeinstallprompt',event=>{
+   if(!modal.open) return;
+   event.preventDefault();pending=event;
+   tip.textContent='把獨角貓放上主畫面，輕點就能打開任務簿。';
+   run.hidden=false;copy.hidden=link.hidden=true;
+ });
+ window.addEventListener('appinstalled',finish);
+ run.onclick=async()=>{
+   if(!pending)return;
+   const event=pending;pending=null;run.disabled=true;
+   try{
+     await event.prompt();
+     const choice=await event.userChoice;
+     if(choice.outcome==='accepted')finish();else explain();
+   }catch{explain()}finally{run.disabled=false}
+ };
+ copy.onclick=async()=>{
+   try{await navigator.clipboard.writeText(location.href);copy.textContent='已複製，請貼到 Chrome 網址列'}
+   catch{link.hidden=false;link.value=location.href;link.select();copy.textContent='長按下方網址複製'}
+ };
+ get('spSkip').onclick=()=>modal.close();
+ modal.onclose=()=>{pending=null;history.replaceState(null,'','./')};
+ document.title='Star Pals';
+ get('spPreview').src='./icons/star-192.png?v=3';
+ explain();modal.showModal();
+})();
+</script>
 <div class="garden" aria-hidden="true"></div>
 <main><header id="bar"></header>
 <section class="play"><div class="left"><div id="badge"></div><button id="paper"></button></div>
