@@ -456,6 +456,15 @@ dialog::backdrop{background:#10282cb0;backdrop-filter:blur(4px)}
 #panel .ideaRow .info small{font-weight:550;font-size:13px}
 #panel .ideaRow>span:last-child{font-size:22px;color:#806033}
 @media(max-width:380px){.ideaGroups button{font-size:13px;padding-inline:2px}#panel .ideaRow{font-size:15px;gap:8px}}
+
+.starChoices{display:flex;gap:6px;margin:12px 0;padding:4px;background:#e7efe9;border-radius:18px}
+.starChoices button{flex:1;color:#235954;min-width:0;min-height:46px;padding:6px 4px;gap:5px;font-size:16px}
+.starChoices button[aria-pressed=true]{background:#235954;color:white;border-radius:15px}
+.starChoices svg{width:21px;height:21px}
+#panel .starHint{font-size:13px;margin:5px 0}
+.starPair{display:inline-block;font-weight:800;color:#8a5617;white-space:nowrap}
+#panel .hero.doubleStars{display:flex;align-items:center;justify-content:center;gap:4px}
+#panel .hero.doubleStars svg{width:min(28vw,94px);height:auto}
 </style></head><body>
 <style>
 #spInstall{background:#fffaf2;color:#433465;width:min(92vw,380px);padding:27px 22px 20px;border-radius:32px}
@@ -568,7 +577,14 @@ const worlds=['uni','kit','fox','bun']
 const world=(i=state.who)=>worlds.includes(state.players[i].theme)&& (state.players[i].theme!=='bun'||level(state.players[i])>=10)?state.players[i].theme:i?'kit':'uni'
 const worldName=k=>({uni:T('Unicorn','獨角獸'),kit:T('Kitten','貓貓'),fox:T('Fox','小狐狸'),bun:T('Bunny','小兔')})[k]
 const limits=[0,10,25,45,70,100,135,170,210,250,295,340,390,440,495,550,610,670,735,800];
-const level=p=>limits.filter(x=>x<=p.log.length).length
+// One completion is one undoable record. Entries from older versions are worth one.
+const starValue=t=>t?.stars===2?2:1
+const totalStars=(p,date)=>p.log.reduce((sum,e)=>sum+(!date||e.date===date?starValue(e):0),0)
+const starBalance=p=>totalStars(p)-3*(p.book.length-(p.legacyCredit||0))
+const level=p=>{const xp=totalStars(p);return limits.filter(x=>x<=xp).length}
+const starText=n=>T(n+(n===1?' star':' stars'),n+' 顆星')
+const doubleTag=t=>starValue(t)===2?'<span class="starPair">★ 2</span> · ':''
+
 const names=(en,zh)=>T(en,zh).split('|')
 const prizes=()=>names('Lakeside room|Velvet bow|Toy train|Sunset sky|Star wings|Honey quilt|Mushroom lamp|Seaside rug|Rocking horse|Bunny friend|Moon lamp|Starlight bed|Dawn sky|Model ship|Meadow rug|Star crown|Twilight rug|Aurora sky|Royal canopy|Starlight cottage','湖邊小屋|絲絨蝴蝶結|小火車|晚霞|星光翅膀|蜂蜜棉被|蘑菇燈|海浪地毯|搖搖馬|兔子夥伴|月亮燈|星夜床|晨光|模型帆船|草地地毯|星星皇冠|暮色地毯|極光|皇家帷幔床|星光小屋')
 const books=()=>names('Magical Garden|Under the Sea|Sweet Bakery|Space Adventure|Enchanted Kingdom|Mythical Creatures','魔法花園|海底世界|甜點小舖|太空漫遊|魔法王國|神奇生物')
@@ -577,7 +593,7 @@ const labels=()=>names('Bunny|Mushroom|Whale|Planet|Butterfly|Rainbow|Moon|Daisy
 const ids=[...gifts,...Array.from({length:60},(_,i)=>'art'+(i+12))]
 const seenCount=p=>new Set(p.book.filter(id=>ids.includes(id))).size
 const complete=p=>Math.floor(seenCount(p)/12)
-const tickets=p=>Math.max(0,Math.floor(p.log.length/3)-p.book.length+(p.legacyCredit||0))
+const tickets=p=>Math.max(0,Math.floor(starBalance(p)/3))
 const canPick=p=>tickets(p)>0
 const atBook=p=>Math.min(5,complete(p))
 function upgrade(p){
@@ -589,8 +605,8 @@ const sticker=i=>tile(i<36?'sheetA':'sheetB',i%36,6)
 const decor=i=>tile('objects',i,4)
 const pal=w=>tile('animal',worlds.indexOf(w),2)
 const portrait=i=>'<span class="portrait">'+pal(world(i))+'</span>'
-function buddy(w,p){
- const l=level(p),wear=p.room.wear??(l>=16?3:l>=5?2:l>=2?1:0)
+function buddy(w,p,l=level(p)){
+ const wear=p.room.wear??(l>=16?3:l>=5?2:l>=2?1:0)
  return '<span class="buddy '+w+'">'+(wear>=2&&l>=5?'<span class="wings"></span>':'')+pal(w)+
  (wear===1&&l>=2?'<span class="bow"></span>':wear===3&&l>=16?'<span class="crown">'+sticker(49)+'</span>':'')+'</span>'
 }
@@ -606,12 +622,12 @@ function themes(){
  for(const w of worlds)on('scene-'+w,()=>{player().theme=w;closePanel();render()})
 }
 function progressInfo(p){
- const n=level(p),xp=p.log.length
+ const n=level(p),xp=totalStars(p)
  return '<strong>Lv. '+n+'</strong> <span>★ '+xp+(n<20?' / '+limits[n]:'')+'</span><div class="meter"><i style="width:'+(n===20?100:100*(xp-limits[n-1])/(limits[n]-limits[n-1]))+'%"></i></div>'
 }
 function voyage(){
  const p=player(),n=level(p)
- dialog(T('Star trail','星光旅程'),'<div class="xp">'+progressInfo(p)+'</div><p class="sub">'+T('One star per task. Picking stickers keeps your level.','完成一項任務拿一顆星。換貼紙不扣等級。')+'</p>'+'<div class="actions">'+button('goRoom',T('Decorate my room','布置房間'),'primary')+button('demoLevel',T('Preview level up','預覽升級'),'quiet')+'</div>'+'<div class="trail">'+prizes().map((v,i)=>'<div class="'+(i<n?'unlocked':i===n?'soon':'')+'"><b>Lv. '+(i+1)+'</b><span>'+v+'</span><small>'+(i<n?'✓ ':'')+limits[i]+' ★</small></div>').join('')+'</div>')
+ dialog(T('Star trail','星光旅程'),'<div class="xp">'+progressInfo(p)+'</div><p class="sub">'+T('Earn 1 or 2 stars per task. Picking stickers keeps your level.','每項任務可得 1 或 2 顆星。換貼紙不扣等級。')+'</p>'+'<div class="actions">'+button('goRoom',T('Decorate my room','布置房間'),'primary')+button('demoLevel',T('Preview level up','預覽升級'),'quiet')+'</div>'+'<div class="trail">'+prizes().map((v,i)=>'<div class="'+(i<n?'unlocked':i===n?'soon':'')+'"><b>Lv. '+(i+1)+'</b><span>'+v+'</span><small>'+(i<n?'✓ ':'')+limits[i]+' ★</small></div>').join('')+'</div>')
  on('goRoom',()=>room());on('demoLevel',previewLevel)
  const next=pop.querySelector('.soon')||pop.querySelector('.trail div:last-child')
  if(next)pop.querySelector('.trail').scrollTop=Math.max(0,next.offsetTop-next.parentElement.offsetTop-65)
@@ -710,7 +726,7 @@ function panorama(p){
 function rememberDay(){
  const p=player()
  p.days??={}
- p.days[day]=active().map(({id,en,zh,pic,adult})=>({id,en,zh,pic,adult}))
+ p.days[day]=active().map(({id,en,zh,pic,adult,stars})=>({id,en,zh,pic,adult,stars}))
 }
 function daysFor(p){
  const days=new Map()
@@ -721,7 +737,7 @@ function daysFor(p){
  }
  for(const t of p.pending)get(t.date).items.set(t.id,{t,status:'pending'})
  for(const t of p.log){
-  const d=get(t.date);d.items.set(t.id,{t,status:'done'});d.stars++
+  const d=get(t.date);d.items.set(t.id,{t,status:'done'});d.stars+=starValue(t)
  }
  return days
 }
@@ -740,7 +756,7 @@ function calendar(selected=new Date()){
  }
  const info=cal.get(sel),rows=info?[...info.items.values()]:[]
  const statuses={done:T('Completed','已完成'),pending:T('Waiting','待確認'),open:T('Not marked','未打卡')}
- const details=rows.map(({t,status})=>'<div class="ledger">'+icon(t.pic)+'<div class="info">'+label(t)+'</div><small class="tag '+status+'">'+statuses[status]+'</small></div>').join('')
+ const details=rows.map(({t,status})=>'<div class="ledger">'+icon(t.pic)+'<div class="info">'+label(t)+'</div><small class="tag '+status+'">'+statuses[status]+(status==='done'?' +'+starValue(t):'')+'</small></div>').join('')
  const foot=!info?T('No record for this day.','這一天沒有紀錄。'):!info.known?T('Earlier records only show stars and check requests.','舊紀錄只包含已得星星和送出的確認請求。'):!rows.length?T('No tasks listed.','當天沒有安排任務。'):''
  dialog(T('Calendar','任務月曆')+' · '+who(),'<div class="calProfiles">'+profileButtons('cal')+'</div>'+
   '<div class="month">'+button('prev',T('Prev','上月'),'quiet')+'<strong>'+title+'</strong><button id="nextMonth" class="quiet" '+(y===now.getFullYear()&&m===now.getMonth()?'disabled':'')+'>'+T('Next','下月')+'</button></div>'+
@@ -823,11 +839,12 @@ function speak(s){
  stopVoice();const msg=new SpeechSynthesisUtterance(String(s));msg.lang=T('en-CA','zh-TW');msg.rate=.86;window.speechSynthesis.speak(msg)
 }
 function track(p){
- const progress=p.log.length-3*(p.book.length-(p.legacyCredit||0));
+ const progress=starBalance(p);
  return '<div class="track" aria-label="'+Math.max(0,Math.min(3,progress))+T(' out of 3 stars',' / 3 顆星')+'">'+[0,1,2].map(i=>'<span class="'+(i<progress?'lit':'')+'">'+icon(i<progress?'star':'blank')+'</span>').join('')+'</div>'
 }
 const rnd=n=>Math.floor(Math.random()*n);
 const escapeText=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const bridgeTask=['Build a bridge that can hold a toy','搭一座能放玩偶的小橋']
 const originalTasks=[
  {id:'a',en:'Practise on iPad',zh:'在 iPad 上練習',pic:'planet',adult:false},
  {id:'b',en:'Read a book',zh:'閱讀一本書',pic:'book',adult:false},
@@ -857,6 +874,7 @@ let state={cn:false,who:0,players:[fresh(0),fresh(1)]},lost=false,day=daily()
 function personalize(){
  state.players.forEach((p,i)=>{
   p.tasks=p.tasks.map(t=>{
+   if(t.stars===undefined&&t.en===bridgeTask[0]&&t.zh===bridgeTask[1])return {...t,stars:2}
    const k=originalTasks.findIndex(old=>Object.keys(t).length===Object.keys(old).length&&Object.keys(old).every(field=>t[field]===old[field]))
    if(k<0||[...p.pending,...p.log].some(x=>x.id===t.id&&x.date===day))return t
    return starter(i,k)
@@ -881,7 +899,7 @@ function newDay(){
 }
 function render(){
  setWorld();rememberDay()
- const p=player(),tasks=active(),earned=p.log.filter(e=>e.date===day).length
+ const p=player(),tasks=active(),earned=totalStars(p,day)
  document.documentElement.lang=T('en-CA','zh-Hant')
  $('bar').innerHTML=profileButtons('child')+'<div class="controls">'+button('lang',T('中','EN'),'glass',T('繁體中文','English'))+button('parent',icon('people')+'<span>'+T('Grown-ups','家長區')+'</span>'+(p.pending.length?'<b>'+p.pending.length+'</b>':''),'glass',T('Grown-ups','家長區'))+'</div>'
  $('close').ariaLabel=T('Close','關閉')
@@ -890,11 +908,11 @@ function render(){
  on('parent',parents)
  const listen=window.speechSynthesis?button('hear',icon('sound'),'listen',T('Read my tasks','朗讀任務')):''
  const list=tasks.map((t,i)=>{
- const done=has(p.log,t.id),waiting=has(p.pending,t.id)
- const desc=done?T('Star collected','星星已收好'):waiting?T('Waiting for a grown-up','等待家長確認'):t.adult?T('Grown-up check','家長確認'):T('Tap when done','完成後按一下')
- return '<article class="task '+(done?'done':waiting?'pending':'')+'">'+pic(t.pic)+'<div class="info"><strong>'+label(t)+'</strong><small>'+desc+'</small></div>'+(done?'<div class="earned">'+icon('star')+' +1</div>':button('do'+i,waiting?T('Waiting','待確認'):T('Done!','完成'),waiting?'quiet':'go',(waiting?T('Waiting','待確認'):T('Done','完成'))+' · '+label(t)))+'</article>'
+ const done=p.log.find(e=>e.id===t.id&&e.date===day),waiting=p.pending.find(e=>e.id===t.id&&e.date===day)
+ const desc=done?T(starValue(done)===2?'Stars collected':'Star collected','星星已收好'):waiting?T('Waiting for a grown-up','等待家長確認'):t.adult?T('Grown-up check','家長確認'):T('Tap when done','完成後按一下')
+ return '<article class="task '+(done?'done':waiting?'pending':'')+'">'+pic(t.pic)+'<div class="info"><strong>'+label(t)+'</strong><small>'+(done?'':doubleTag(waiting||t))+desc+'</small></div>'+(done?'<div class="earned">'+icon('star')+' +'+starValue(done)+'</div>':button('do'+i,waiting?T('Waiting','待確認'):T('Done!','完成'),waiting?'quiet':'go',(waiting?T('Waiting','待確認'):T('Done','完成'))+' · '+label(t)))+'</article>'
  }).join('')
- el.innerHTML='<div class="line"><div class="heading"><div class="date">'+new Date().toLocaleDateString(T('en-CA','zh-TW'),{weekday:'short',month:'short',day:'numeric'})+' · '+T(earned+' earned today','今天拿到 '+earned+' 顆星')+'</div><h2>'+T(who()+"’s tasks",who()+'的任務')+'</h2></div>'+listen+'</div><div class="tasklist">'+(list||'<p class="sub">'+T('A grown-up can add a task.','請家長幫妳加一個任務。')+'</p>')+'</div><div class="progress">'+track(p)+(ready()?button('pick',T('Pick a sticker','挑一張貼紙')+' · '+tickets(p),'primary'):'<span>'+T((3-(p.log.length-3*(p.book.length-p.legacyCredit)))+' more for a sticker','再 '+(3-(p.log.length-3*(p.book.length-p.legacyCredit)))+' 顆星換貼紙')+'</span>')+'</div>'
+ el.innerHTML='<div class="line"><div class="heading"><div class="date">'+new Date().toLocaleDateString(T('en-CA','zh-TW'),{weekday:'short',month:'short',day:'numeric'})+' · '+T(earned+' earned today','今天拿到 '+earned+' 顆星')+'</div><h2>'+T(who()+"’s tasks",who()+'的任務')+'</h2></div>'+listen+'</div><div class="tasklist">'+(list||'<p class="sub">'+T('A grown-up can add a task.','請家長幫妳加一個任務。')+'</p>')+'</div><div class="progress">'+track(p)+(ready()?button('pick',T('Pick a sticker','挑一張貼紙')+' · '+tickets(p),'primary'):'<span>'+T((3-starBalance(p))+' more for a sticker','再 '+(3-starBalance(p))+' 顆星換貼紙')+'</span>')+'</div>'
  tasks.forEach((t,i)=>on('do'+i,()=>{
  if(newDay()||has(p.log,t.id))return;
  if(has(p.pending,t.id)){waitingCard(t);return}
@@ -918,7 +936,7 @@ function bindProfiles(prefix){
  }))
 }
 function waitingCard(t){
- dialog(T('Ready for a check','等家長看一看'),'<div class="hero">'+icon('book')+'</div><p>'+label(t)+'</p><p class="sub">'+T('Your grown-up can give you a star in Grown-ups.','請家長到右上角的家長區確認，就能拿星星。')+'</p><div class="actions">'+button('back',T('OK','知道了'),'primary')+button('cancel',T('Undo','撤回'),'quiet')+'</div>')
+ dialog(T('Ready for a check','等家長看一看'),'<div class="hero">'+icon('book')+'</div><p>'+label(t)+'</p><p class="sub">'+T('Ask a grown-up to check your task in Grown-ups.','請家長到右上角的家長區確認，就能拿星星。')+'</p><div class="actions">'+button('back',T('OK','知道了'),'primary')+button('cancel',T('Undo','撤回'),'quiet')+'</div>')
  on('back',closePanel);on('cancel',()=>{const p=player();p.pending=p.pending.filter(e=>e.id!==t.id||e.date!==day);closePanel();render()})
 }
 // The preview uses the same scene as a real promotion, without changing a player's log or room.
@@ -933,7 +951,7 @@ function promotionScene(p,n,preview){
    return '<i style="--dx:'+Math.round(Math.cos(angle)*r)+'px;--dy:'+Math.round(Math.sin(angle)*r)+'px;--wait:'+(570+i%5*48)+'ms;--size:'+(10+4*(i%3))+'px">✦</i>'
  }).join('')
  const costume=slot==='wear'?value:selected(p,'wear')
- const pet=buddy(world(),{log:{length:limits[n-1]},room:{wear:costume}})
+ const pet=buddy(world(),{room:{wear:costume}},n)
  const sky=slot==='sky'?value:selected(p,'sky')
  return '<button id="levelFilm" type="button" aria-label="'+T('Skip animation','跳過動畫')+'">'+
  '<span class="filmSky sky'+sky+'"></span><span class="filmPet">'+pet+'</span>'+
@@ -977,9 +995,10 @@ function award(e,byParent=false){
  p.pending=p.pending.filter(t=>t.id!==e.id||t.date!==e.date)
  const before=level(p);p.log.push(e);stopVoice();render()
  const n=level(p),promoted=n>before
- const scene=promoted?promotionScene(p,n,false):'<div class="hero">'+icon('star')+'</div>'
- dialog(promoted?'Lv. '+n+' · '+T('Level up!','升級了！'):T('You earned a star!','拿到一顆星！'),
-  scene+'<p class="reward">'+label(e)+'　+1</p><div class="prizeTrack">'+track(p)+'</div><div class="actions">'+
+ const amount=starValue(e)
+ const scene=promoted?promotionScene(p,n,false):'<div class="hero'+(amount===2?' doubleStars':'')+'">'+icon('star').repeat(amount)+'</div>'
+ dialog(promoted?'Lv. '+n+' · '+T('Level up!','升級了！'):amount===2?T('You earned 2 stars!','拿到兩顆星！'):T('You earned a star!','拿到一顆星！'),
+  scene+'<p class="reward">'+label(e)+'　+'+amount+'</p><div class="prizeTrack">'+track(p)+'</div><div class="actions">'+
   button('yes',ready()?T('Pick a sticker','選一張貼紙'):T('Got it!','收好啦'),'primary')+
   (byParent?button('back',T('Grown-ups','家長區'),'quiet'):button('cancel',T('Oops, undo','按錯了，撤銷'),'quiet'))+'</div>')
  if(promoted){on('showPrize',()=>room(unlockAt(n).slot));playPromotion()}
@@ -1000,10 +1019,10 @@ function editNames(){
 function parents(){
  const p=player(),tasks=active()
  dialog(T('Grown-ups','家長區')+' · '+who(),profileButtons('manage')+'<div class="tools">'+button('calendar',icon('calendar')+T('Calendar','月曆'),'quiet')+button('themes',portrait(state.who)+T('Pals','夥伴'),'quiet')+button('names',T('Names','暱稱'),'quiet')+'</div>'+
- (p.pending.length?'<div class="requests">'+p.pending.map((t,i)=>'<div class="ledger"><div class="info">'+label(t)+'<small>'+t.date+'</small></div>'+button('confirm'+i,T('Give star','給星星'),'go')+button('return'+i,T('Return','退回'),'quiet')+'</div>').join('')+'</div>':'')+
+ (p.pending.length?'<div class="requests">'+p.pending.map((t,i)=>'<div class="ledger"><div class="info">'+label(t)+'<small>'+t.date+'</small></div>'+button('confirm'+i,T('Give +','給星 +')+starValue(t),'go')+button('return'+i,T('Return','退回'),'quiet')+'</div>').join('')+'</div>':'')+
  button('ideas',icon('bulb')+T('Task ideas · Ages 4 & 7','任務範例 · 4 歲與 7 歲'))+
  '<div class="actions">'+button('add',T('+ Add task','＋ 新增任務'),'primary')+button('history',T('History','紀錄'),'quiet')+'</div><p class="sub">'+T('Tap a task to edit it.','點選任務即可編輯。')+'</p>'+
- tasks.map((t,i)=>'<div class="ledger"><button class="edit" id="edit'+i+'">'+icon(t.pic)+'<div class="info">'+label(t)+'<small>'+(t.day?T('Today','僅今天'):T('Daily','每天'))+' · '+(t.adult?T('Grown-up','家長確認'):T('Self','自行打卡'))+'</small></div></button>'+(has(p.log,t.id)?icon('star'):has(p.pending,t.id)?'':t.adult?button('give'+i,T('Confirm','確認'),'quiet'):'')+'</div>').join('')+
+ tasks.map((t,i)=>'<div class="ledger"><button class="edit" id="edit'+i+'">'+icon(t.pic)+'<div class="info">'+label(t)+'<small>★ '+starValue(t)+' · '+(t.day?T('Today','僅今天'):T('Daily','每天'))+' · '+(t.adult?T('Grown-up','家長確認'):T('Self','自行打卡'))+'</small></div></button>'+(has(p.log,t.id)?icon('star'):has(p.pending,t.id)?'':t.adult?button('give'+i,T('Confirm','確認'),'quiet'):'')+'</div>').join('')+
  '<p class="sub">'+T('Saved in this browser only. '+(state.parentLock?'Calendar and history use a PIN.':'Set a parent PIN when opening the calendar.'),'進度只存在這個瀏覽器。'+(state.parentLock?'月曆和紀錄已設家長密碼。':'首次打開月曆時可設定家長密碼。'))+'</p>')
  bindProfiles('manage');on('names',editNames);on('themes',themes);on('calendar',()=>enterRecords(()=>calendar()));
  p.pending.forEach((e,i)=>{on('confirm'+i,()=>award(e,true));on('return'+i,()=>{p.pending.splice(i,1);render();parents()})})
@@ -1012,10 +1031,10 @@ function parents(){
 }
 function historyView(){
  const p=player()
- dialog(T('Star history','拾星紀錄')+' · '+who(),'<div class="actions">'+button('back',T('Grown-ups','家長區'),'quiet')+'</div><p class="sub">'+p.log.length+T(' stars',' 顆星')+'</p>'+p.log.slice().reverse().map((t,i)=>'<div class="ledger"><div class="info">'+label(t)+'<small>'+t.date+' · '+(t.adult?T('Confirmed','家長確認'):T('Self','自行打卡'))+'</small></div>'+(t.date===day?button('undo'+i,T('Undo','撤銷'),'quiet'):icon('star'))+'</div>').join(''))
+ dialog(T('Star history','拾星紀錄')+' · '+who(),'<div class="actions">'+button('back',T('Grown-ups','家長區'),'quiet')+'</div><p class="sub">'+starText(totalStars(p))+'</p>'+p.log.slice().reverse().map((t,i)=>'<div class="ledger"><div class="info">'+label(t)+'<small>'+t.date+' · +'+starValue(t)+' ★ · '+(t.adult?T('Confirmed','家長確認'):T('Self','自行打卡'))+'</small></div>'+(t.date===day?button('undo'+i,T('Undo','撤銷'),'quiet'):icon('star'))+'</div>').join(''))
  on('back',parents)
  p.log.slice().reverse().forEach((e,i)=>on('undo'+i,()=>{
- dialog(T('Undo this star?','撤銷這顆星？'),'<p class="sub">'+label(e)+'</p><p class="sub">'+T('Stickers stay in the album. The next sticker still needs its full star total.','已拿到的貼紙保留，下次要補足星數才能再領。')+'</p><div class="actions">'+button('cancel',T('Cancel','取消'),'quiet')+button('remove',T('Undo','撤銷'),'primary')+'</div>')
+ dialog(starValue(e)===2?T('Undo both stars?','一起撤銷兩顆星？'):T('Undo this star?','撤銷這顆星？'),'<p class="sub">'+label(e)+'</p><p class="sub">'+T('Stickers stay in the album. The next sticker still needs its full star total.','已拿到的貼紙保留，下次要補足星數才能再領。')+'</p><div class="actions">'+button('cancel',T('Cancel','取消'),'quiet')+button('remove',T('Undo','撤銷'),'primary')+'</div>')
  on('cancel',historyView);on('remove',()=>{p.log=p.log.filter(k=>k!==e);render();historyView()})
  }))
 }
@@ -1047,7 +1066,7 @@ const ideaGroups=[
  ]],
  ['Create & move','創作律動',[
   ['flower',false,'Draw a face showing how I feel','畫一張代表現在心情的臉','Draw a comic with 3 panels','畫一篇三格漫畫'],
-  ['bunny',false,'Build a little bed for a toy','替玩偶搭一張小床','Build a bridge that can hold a toy','搭一座能放玩偶的小橋'],
+  ['bunny',false,'Build a little bed for a toy','替玩偶搭一張小床',...bridgeTask,2],
   ['butterfly',false,'Dance to one favourite song','選一首喜歡的歌跳舞','Make up a dance with 4 moves','編一段有四個動作的舞'],
   ['planet',false,'Pretend to move like 2 animals','模仿兩種動物走路','Invent a clapping pattern and teach it','編一段拍手節奏，教別人跟著拍']
  ]],
@@ -1060,7 +1079,7 @@ const ideaGroups=[
 ]
 function ideaTasks(age,group){
  const i=age===4?2:4
- return ideaGroups[group][2].map(row=>({pic:row[0],adult:row[1],en:row[i],zh:row[i+1]}))
+ return ideaGroups[group][2].map(row=>({pic:row[0],adult:row[1],en:row[i],zh:row[i+1],stars:age===7&&row[6]===2?2:1}))
 }
 const ideaMatch=(a,b)=>[a.en,a.zh].some(x=>[b.en,b.zh].some(y=>x.trim().toLowerCase()===y.trim().toLowerCase()))
 function ideas(age=state.who===1?4:7,group=0){
@@ -1073,7 +1092,7 @@ function ideas(age=state.who===1?4:7,group=0){
   '<p class="sub">'+T('Pick one to edit. It starts as a one-day task.','點選範例可先修改，預設只做今天。')+'</p>'+
   rows.map((t,i)=>{
    const exists=tasks.some(a=>ideaMatch(a,t))
-   return '<button class="ideaRow" id="idea'+i+'" '+(exists?'disabled':'')+'>'+pic(t.pic)+'<span class="info">'+label(t)+'<small>'+(exists?T('Already on the list','已在清單'):t.adult?T('Grown-up check','家長確認'):T('Self check','自行打卡'))+'</small></span><span aria-hidden="true">'+(exists?'✓':'›')+'</span></button>'
+   return '<button class="ideaRow" id="idea'+i+'" '+(exists?'disabled':'')+'>'+pic(t.pic)+'<span class="info">'+label(t)+'<small>'+(exists?'':doubleTag(t))+(exists?T('Already on the list','已在清單'):t.adult?T('Grown-up check','家長確認'):T('Self check','自行打卡'))+'</small></span><span aria-hidden="true">'+(exists?'✓':'›')+'</span></button>'
   }).join('')+'<div class="actions">'+button('back',T('Grown-ups','家長區'),'quiet')+button('blankTask',T('Custom task','自訂任務'),'quiet')+'</div>')
  const select=(id,a,g)=>{ideas(a,g);$(id).focus({preventScroll:true})}
  for(const a of [4,7])on('age'+a,()=>select('age'+a,a,group))
@@ -1088,20 +1107,32 @@ function editor(t,idea,goBack=parents){
  const draft=t||idea
 
  const p=player(),options=['book','planet','flower','apple','bunny','rainbow','whale','butterfly']
- let sel=draft?.pic||'book'
- dialog(t?T('Edit task','編輯任務'):T('New task','新增任務'),'<form id="form"><label for="task">'+T('Task for ','任務給 ')+who()+'</label><input type="text" id="task" autocomplete="off" maxlength="50" required><div class="icons">'+options.map(n=>'<button type="button" id="ico'+n+'" aria-label="'+n+'" aria-pressed="'+(n===sel)+'">'+icon(n)+'</button>').join('')+'</div><label><input type="checkbox" id="repeat" '+(!idea&&!t?.day?'checked':'')+'>'+T('Repeat every day','每天重複')+'</label><label><input type="checkbox" id="adult" '+(draft?.adult?'checked':'')+'>'+T('A grown-up confirms','由家長確認後給星')+'</label><div class="actions"><button class="primary" type="submit">'+T('Save','儲存')+'</button></div></form><div class="actions">'+button('back',T('Back','返回'),'quiet')+(t?button('del',T('Remove task','移除任務'),'remove'):'')+'</div>')
+ let sel=draft?.pic||'book',stars=starValue(draft)
+ const rewards='<div class="starChoices" role="group" aria-label="'+T('Stars per task','任務獎勵')+'">'+[1,2].map(n=>
+  '<button type="button" id="worth'+n+'" aria-pressed="'+(stars===n)+'">'+icon('star').repeat(n)+starText(n)+'</button>').join('')+'</div>'+
+  (t&&has(p.log,t.id)?'<p class="sub starHint">'+T('Stars already earned stay the same.','已領的星數維持不變。')+'</p>':'')
+ dialog(t?T('Edit task','編輯任務'):T('New task','新增任務'),'<form id="form"><label for="task">'+T('Task for ','任務給 ')+who()+'</label><input type="text" id="task" autocomplete="off" maxlength="50" required><div class="icons">'+options.map(n=>'<button type="button" id="ico'+n+'" aria-label="'+n+'" aria-pressed="'+(n===sel)+'">'+icon(n)+'</button>').join('')+'</div>'+rewards+'<label><input type="checkbox" id="repeat" '+(!idea&&!t?.day?'checked':'')+'>'+T('Repeat every day','每天重複')+'</label><label><input type="checkbox" id="adult" '+(draft?.adult?'checked':'')+'>'+T('A grown-up confirms','由家長確認後給星')+'</label><div class="actions"><button class="primary" type="submit">'+T('Save','儲存')+'</button></div></form><div class="actions">'+button('back',T('Back','返回'),'quiet')+(t?button('del',T('Remove task','移除任務'),'remove'):'')+'</div>')
+ for(const n of [1,2])on('worth'+n,()=>{
+  stars=n
+  for(const k of [1,2])$('worth'+k).setAttribute('aria-pressed',k===stars)
+ })
  const initial=draft?T(draft.en,draft.zh):'';$('task').value=initial
  options.forEach(n=>on('ico'+n,()=>{sel=n;options.forEach(k=>$('ico'+k).setAttribute('aria-pressed',k===n))}))
  $('task').oninput=()=>$('task').setCustomValidity('')
  $('form').onsubmit=ev=>{
  ev.preventDefault();if(newDay())return;
  const v=$('task').value.trim();if(!v){$('task').setCustomValidity(T('Enter a task','請填任務名稱'));$('task').reportValidity();return}
- const u={id:t?t.id:'t'+Date.now(),en:v===initial?draft.en:v,zh:v===initial?draft.zh:v,day:$('repeat').checked?'':day,adult:$('adult').checked,pic:sel}
+ const u={id:t?t.id:'t'+Date.now(),en:v===initial?draft.en:v,zh:v===initial?draft.zh:v,day:$('repeat').checked?'':day,adult:$('adult').checked,pic:sel,stars}
  if(idea&&active().some(a=>ideaMatch(a,u))){
   $('task').setCustomValidity(T('Already on the list. Try a different title.','清單已有這項任務，請換個名稱。'))
   $('task').reportValidity();return
  }
- if(t){Object.assign(t,u);p.pending=p.pending.filter(k=>k.id!==t.id||k.date!==day||u.adult)}else p.tasks.push(u);
+ if(t){
+  Object.assign(t,u)
+  p.pending=p.pending.filter(k=>k.id!==t.id||k.date!==day||u.adult)
+  const request=p.pending.find(k=>k.id===t.id&&k.date===day)
+  if(request)request.stars=stars
+ }else p.tasks.push(u);
  render();parents()
  }
  on('back',goBack);on('del',()=>{
