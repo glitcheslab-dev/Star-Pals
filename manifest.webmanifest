@@ -1,0 +1,30 @@
+{
+  "name": "Star Pals · 星光任務簿",
+  "short_name": "Star Pals",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#48438c",
+  "background_color": "#383b80",
+  "icons": [
+    {
+      "src": "./icons/star-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/star-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/star-maskable.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "maskable"
+    }
+  ]
+}
