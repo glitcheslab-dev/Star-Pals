@@ -192,11 +192,11 @@ body[data-world="uni"] .task:not(.done){border-color:#eedff7;box-shadow:0 3px #e
 @media(max-width:410px){header .profiles .portrait{display:none}}
 @media(max-aspect-ratio:1/1),(max-width:750px){#badge{top:48%;right:30%}}
 @media(max-width:600px){#badge{top:35%;right:3%}}
-/* Keep the parent control readable without the icon at compact widths. */
+/* Always show the family glyph. Only the label collapses on small screens. */
 body[data-world] #bar #parent{background:#fff9ed;color:var(--ink);border:2px solid #fff;box-shadow:0 3px 0 var(--shade),0 4px 10px #17143952;white-space:nowrap;padding-inline:14px;gap:7px}
-#parent svg{width:1.4em;height:1.4em}
+#bar #parent svg{display:block;flex:none;width:24px;height:24px;color:var(--ink)}
 @media(max-width:1050px){#album span{display:none}}
-@media(max-width:900px){body[data-world] #bar #parent{padding-inline:10px;font-size:.93rem}#parent svg{display:none}}
+@media(max-width:900px){body[data-world] #bar #parent{padding-inline:10px;font-size:.93rem}}
 @media(max-width:600px){body[data-world] #bar #parent{padding-inline:8px;font-size:.9rem}header{justify-content:space-between}header .controls{margin-left:auto}header h1{top:calc(100% + 12px)}}
 @media(max-width:460px){header .profiles .portrait{display:none}}
 @media(max-width:375px){header{gap:3px}header .profiles button{padding-inline:5px}.controls{gap:3px}body[data-world] #bar #parent{padding-inline:6px;font-size:.875rem}#album{gap:2px;padding:4px}#album svg{width:20px}#lang{padding:4px;min-width:34px}}
